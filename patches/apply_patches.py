@@ -208,6 +208,29 @@ patch("app/src/main/java/com/mehrzad/liquidlauncher/next/MainActivity.kt",
         page.addView(footer, LinearLayout.LayoutParams(-1, dp(38)))
     }
 ''')
+patch("app/src/main/java/com/mehrzad/liquidlauncher/next/LauncherActivity.kt",
+'''        load()
+        page = prefs.getInt("homePage", 0)
+        buildScreen()
+''',
+'''        load()
+        pendingWidget = savedInstanceState?.getString("pendingWidget")?.let { raw ->
+            runCatching { Item.from(JSONObject(raw)) }.getOrNull()
+        }
+        page = (savedInstanceState?.getInt("currentPage") ?: prefs.getInt("homePage", 0)).coerceAtLeast(0)
+        buildScreen()
+''')
+patch("app/src/main/java/com/mehrzad/liquidlauncher/next/LauncherActivity.kt",
+'''    override fun onStart() {
+''',
+'''    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt("currentPage", page)
+        pendingWidget?.let { outState.putString("pendingWidget", it.json().toString()) }
+    }
+
+    override fun onStart() {
+''')
 manifest=R/"app/src/main/AndroidManifest.xml"
 m=manifest.read_text()
 m=m.replace('    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\\n','',1)
