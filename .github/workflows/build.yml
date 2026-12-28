@@ -21,6 +21,15 @@ jobs:
         run: |
           test -s Liquid-Launcher-Next-Source.zip
           unzip -oq Liquid-Launcher-Next-Source.zip -d .
+      - name: Upload extracted source for audit
+        uses: actions/upload-artifact@v4
+        with:
+          name: Liquid-Launcher-Next-Extracted-Source
+          path: |
+            **/*
+            !.git/**
+          if-no-files-found: error
+          retention-days: 7
       - name: Setup Java 17
         uses: actions/setup-java@v4
         with:
