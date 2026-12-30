@@ -14,7 +14,7 @@ def replace_once(path: Path, pattern: str, replacement: str):
 
 replace_once(
     GRADLE,
-    r'applicationId = "dev\\.vulcanlauncher"',
+    r'applicationId = "dev\.vulcanlauncher"',
     'applicationId = "com.mehrzad.liquidlauncher.next"',
 )
 replace_once(
@@ -29,10 +29,10 @@ replace_once(
 )
 
 Path("LIQUID-BASE-NOTICE.md").write_text(
-    "# Liquid Launcher Next — upstream notice\\n\\n"
-    "This build is based on Vulcan Launcher by Krishnan Unnir, licensed under the MIT License.\\n"
-    "Upstream source: https://github.com/krishnanunnir/vulcan-launcher\\n"
-    "The upstream LICENSE file is retained. Liquid Launcher branding and changes are maintained separately.\\n",
+    "# Liquid Launcher Next — upstream notice\n\n"
+    "This build is based on Vulcan Launcher by Krishnan Unnir, licensed under the MIT License.\n"
+    "Upstream source: https://github.com/krishnanunnir/vulcan-launcher\n"
+    "The upstream LICENSE file is retained. Liquid Launcher branding and changes are maintained separately.\n",
     encoding="utf-8",
 )
 print("Prepared Liquid Launcher Next identity on the pinned Vulcan source.")
