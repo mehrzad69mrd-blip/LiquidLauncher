@@ -1,11 +1,10 @@
-name: Build Liquid Launcher Next APK
+name: Build Liquid Launcher Next from Vulcan base
 
 on:
   workflow_dispatch:
   push:
-    branches: [ main ]
+    branches: [ vulcan-liquid-base ]
     paths:
-      - 'Liquid-Launcher-Next-Source.zip'
       - '.github/workflows/build.yml'
       - 'patches/**'
 
@@ -16,46 +15,42 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
+      - name: Checkout Liquid Launcher configuration
         uses: actions/checkout@v4
-      - name: Extract project source archive
-        run: |
-          test -s Liquid-Launcher-Next-Source.zip
-          unzip -oq Liquid-Launcher-Next-Source.zip -d .
-      - name: Apply source audit fixes and UI refresh
-        run: python3 patches/apply_patches.py
-      - name: Upload extracted source for audit
-        uses: actions/upload-artifact@v4
+      - name: Checkout pinned Vulcan source
+        uses: actions/checkout@v4
         with:
-          name: Liquid-Launcher-Next-Extracted-Source
-          path: |
-            **/*
-            !.git/**
-          if-no-files-found: error
-          retention-days: 7
-      - name: Setup Java 17
+          repository: krishnanunnir/vulcan-launcher
+          ref: 8a3b3f6518a3a99ecc33023d050bc0729676129b
+          path: upstream
+      - name: Prepare Liquid Launcher source
+        run: |
+          rsync -a --delete --exclude='.git/' --exclude='.github/' --exclude='patches/' upstream/ ./
+          python3 patches/prepare_vulcan.py
+      - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '17'
+          java-version: '21'
       - name: Configure Android SDK
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
           echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platforms;android-35' 'build-tools;35.0.0'
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-      - name: Build debug APK
-        run: gradle --no-daemon clean assembleDebug
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platforms;android-36' 'build-tools;36.0.0'
+      - name: Build and test
+        run: ./gradlew --no-daemon testDebugUnitTest assembleDebug
       - name: Verify APK
         run: test -s app/build/outputs/apk/debug/app-debug.apk
-      - name: Upload APK
+      - name: Upload APK and prepared source
         uses: actions/upload-artifact@v4
         with:
-          name: Liquid-Launcher-Next-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: Liquid-Launcher-Next-Vulcan-Base
+          path: |
+            app/build/outputs/apk/debug/app-debug.apk
+            app/src/
+            app/build.gradle.kts
+            LICENSE
+            README.md
+            LIQUID-BASE-NOTICE.md
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
