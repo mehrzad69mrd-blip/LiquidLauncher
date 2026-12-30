@@ -1,9 +1,8 @@
 from pathlib import Path
 import re
 
-ROOT = Path(".")
-GRADLE = ROOT / "app/build.gradle.kts"
-STRINGS = ROOT / "app/src/main/res/values/strings.xml"
+GRADLE = Path("app/build.gradle.kts")
+STRINGS = Path("app/src/main/res/values/strings.xml")
 
 def replace_once(path: Path, pattern: str, replacement: str):
     source = path.read_text(encoding="utf-8")
@@ -14,7 +13,7 @@ def replace_once(path: Path, pattern: str, replacement: str):
 
 replace_once(
     GRADLE,
-    r'applicationId = "dev\.vulcanlauncher"',
+    r'applicationId = "dev[.]vulcanlauncher"',
     'applicationId = "com.mehrzad.liquidlauncher.next"',
 )
 replace_once(
