@@ -231,6 +231,65 @@ patch("app/src/main/java/com/mehrzad/liquidlauncher/next/LauncherActivity.kt",
 
     override fun onStart() {
 ''')
+
+# Icon sizing, optional labels and image caching.
+patch("app/src/main/java/com/mehrzad/liquidlauncher/next/LauncherActivity.kt",
+'''    /** The chosen picture for an icon, or the app's own icon. */
+    private fun itemIcon(item: Item): View {
+        val file = java.io.File(item.icon)
+        if (item.icon.isEmpty() || !file.exists()) return iconView(item.app)
+        return ImageView(this).apply {
+            setImageBitmap(BitmapFactory.decodeFile(file.path))
+            scaleType = ImageView.ScaleType.CENTER_CROP
+''',
+'''    private val customIconCache = object : android.util.LruCache<String, Bitmap>(8 * 1024) {
+        override fun sizeOf(key: String, value: Bitmap): Int = (value.byteCount / 1024).coerceAtLeast(1)
+    }
+
+    private fun customIcon(file: java.io.File): Bitmap? {
+        customIconCache.get(file.path)?.let { return it }
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        BitmapFactory.decodeFile(file.path, bounds)
+        if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null
+        var sample = 1
+        while (bounds.outWidth / sample > 256 || bounds.outHeight / sample > 256) sample *= 2
+        val bitmap = runCatching {
+            BitmapFactory.decodeFile(file.path, BitmapFactory.Options().apply { inSampleSize = sample })
+        }.getOrNull() ?: return null
+        customIconCache.put(file.path, bitmap)
+        return bitmap
+    }
+
+    /** The chosen picture for an icon, or the app's own icon. */
+    private fun itemIcon(item: Item): View {
+        val file = java.io.File(item.icon)
+        if (item.icon.isEmpty() || !file.exists()) return iconView(item.app)
+        val bitmap = customIcon(file) ?: return iconView(item.app)
+        return ImageView(this).apply {
+            setImageBitmap(bitmap)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+''')
+patch("app/src/main/java/com/mehrzad/liquidlauncher/next/LauncherActivity.kt",
+'''            addView(itemIcon(item), FrameLayout.LayoutParams(size * 7 / 10, size * 7 / 10, Gravity.CENTER))
+''',
+'''            val iconSide = minOf((size * .88f).toInt(),
+                maxOf((size * .72f).toInt(), setting("iconSize", 56) * item.scale / 100))
+            addView(itemIcon(item), FrameLayout.LayoutParams(iconSide, iconSide, Gravity.CENTER))
+''')
+patch("app/src/main/java/com/mehrzad/liquidlauncher/next/LauncherActivity.kt",
+'''        if (showName) box.addView(label(title(item), 12f).apply {
+''',
+'''        if (showName && prefs.getBoolean("showAppLabels", true)) box.addView(label(title(item), 12f).apply {
+''')
+patch("app/src/main/java/com/mehrzad/liquidlauncher/next/LauncherActivity.kt",
+'''        slider("اندازه آیکون", "iconSize", 56, 36, 76)
+        check("صفحه بعد با کشیدن به راست", "swipeRight")
+''',
+'''        slider("اندازه آیکون", "iconSize", 56, 36, 76)
+        check("نمایش نام برنامه‌ها", "showAppLabels", true)
+        check("صفحه بعد با کشیدن به راست", "swipeRight")
+''')
+
 manifest=R/"app/src/main/AndroidManifest.xml"
 m=manifest.read_text()
 m=m.replace('    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />\\n','',1)
