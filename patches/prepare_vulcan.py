@@ -7,7 +7,7 @@ LOOKS = Path("app/src/main/java/dev/vulcanlauncher/model/Looks.kt")
 
 def replace_once(path: Path, pattern: str, replacement: str):
     source = path.read_text(encoding="utf-8")
-    updated, count = re.subn(pattern, replacement, source, count=1)
+    updated, count = re.subn(pattern, replacement, source, count=1, flags=re.MULTILINE)
     if count != 1:
         raise SystemExit(f"Expected exactly one match in {path}: {pattern}")
     path.write_text(updated, encoding="utf-8")
@@ -30,12 +30,12 @@ replace_once(
 # Fresh-install defaults: glass dock and horizontally paged app drawer.
 replace_once(
     LOOKS,
-    r'Choice\(DOCK_GROUP, "dockBg", R[.]string[.]set_dockBg, "none"',
+    r'Choice\(\s*DOCK_GROUP,\s*"dockBg",\s*R[.]string[.]set_dockBg,\s*"none"',
     'Choice(DOCK_GROUP, "dockBg", R.string.set_dockBg, "glass"',
 )
 replace_once(
     LOOKS,
-    r'Choice\(DRAWER,\s*"drawerStyle",\s*R[.]string[.]set_drawerStyle,\s*"grid"',
+    r'Choice\(\s*DRAWER,\s*"drawerStyle",\s*R[.]string[.]set_drawerStyle,\s*"grid"',
     'Choice(DRAWER, "drawerStyle", R.string.set_drawerStyle, "pages"',
 )
 
