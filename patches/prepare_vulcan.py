@@ -3,6 +3,7 @@ import re
 
 GRADLE = Path("app/build.gradle.kts")
 STRINGS = Path("app/src/main/res/values/strings.xml")
+LOOKS = Path("app/src/main/java/dev/vulcanlauncher/model/Looks.kt")
 
 def replace_once(path: Path, pattern: str, replacement: str):
     source = path.read_text(encoding="utf-8")
@@ -26,6 +27,17 @@ replace_once(
     r'<string name="app_name" translatable="false">Vulcan</string>',
     '<string name="app_name" translatable="false">Liquid Launcher Next</string>',
 )
+# Fresh-install defaults: glass dock and horizontally paged app drawer.
+replace_once(
+    LOOKS,
+    r'Choice\(DOCK_GROUP, "dockBg", R[.]string[.]set_dockBg, "none"',
+    'Choice(DOCK_GROUP, "dockBg", R.string.set_dockBg, "glass"',
+)
+replace_once(
+    LOOKS,
+    r'Choice\(DRAWER,\s*"drawerStyle",\s*R[.]string[.]set_drawerStyle,\s*"grid"',
+    'Choice(DRAWER, "drawerStyle", R.string.set_drawerStyle, "pages"',
+)
 
 Path("LIQUID-BASE-NOTICE.md").write_text(
     "# Liquid Launcher Next — upstream notice\n\n"
@@ -34,4 +46,4 @@ Path("LIQUID-BASE-NOTICE.md").write_text(
     "The upstream LICENSE file is retained. Liquid Launcher branding and changes are maintained separately.\n",
     encoding="utf-8",
 )
-print("Prepared Liquid Launcher Next identity on the pinned Vulcan source.")
+print("Prepared Liquid Launcher Next identity, glass dock and paged app drawer.")
