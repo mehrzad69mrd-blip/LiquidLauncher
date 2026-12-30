@@ -25,7 +25,7 @@ jobs:
           path: upstream
       - name: Prepare Liquid Launcher source
         run: |
-          rsync -a --delete --exclude='.git/' --exclude='.github/' --exclude='patches/' upstream/ ./
+          rsync -a --exclude='.git/' --exclude='.github/' --exclude='patches/' --exclude='upstream/' upstream/ ./
           python3 patches/prepare_vulcan.py
       - name: Setup Java 21
         uses: actions/setup-java@v4
